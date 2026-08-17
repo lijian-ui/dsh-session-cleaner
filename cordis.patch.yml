@@ -1,0 +1,15 @@
+# @lijian-ui/dsh-session-cleaner bundle patch — SINGLE entry.
+#
+# One plugin (`@lijian-ui/dsh-session-cleaner`) provides the session
+# management UI + host RPC. It ships ZERO config (no instances needed):
+# sessions live in the official `~/.dsh/sessions` tree and the plugin
+# manages them directly on the file layer.
+#
+# This entry's package (package.json) also declares dsh.client → the same
+# package carries the browser half (lib/client.js), which client-modules
+# discovers from this entry's name.
+
+- insert:
+    - id: session-cleaner
+      name: '@lijian-ui/dsh-session-cleaner'
+      config: {}
