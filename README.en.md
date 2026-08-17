@@ -24,8 +24,10 @@ dsh plugin --profile web add @lijian-ui/dsh-session-cleaner
 
 Open Settings → **会话管理** (Session Manager) after starting dsh:
 
-- Top: session count and total disk usage
-- Tabs: 全部 (All) / 已归档 (Archived) / 游离 (Orphan)
+![Session Manager UI](image/screenshot_2026-08-17_10-52-18.png)
+
+- Top: session count and total disk usage; upper-right **刷新** (Refresh) re-scans / **打开配置文件** (Open config file) reveals the official `workspace.json`
+- Tabs: 全部 (All) / 已归档 (Archived) / 游离 (Orphan) — with live count badges
 - Each row: **click** → preview dialog (title, ID, created time, size + recent conversation); row buttons: **归档** (Archive — hides in the official list instantly) / **恢复** (Restore) / **删除** (Delete — confirm dialog, real delete)
 - The preview dialog also has a "删除此会话" (Delete this session) entry
 
