@@ -58,6 +58,43 @@ interface WorkspaceState {
   tables?: { workspaces?: Record<string, { path?: string; title?: string; sessionIds?: string[]; createdAt?: string; updatedAt?: string }> }
 }
 
+/**
+ * dsh 会话 ID ↔ 文件系统目录名 编解码（与 dsh-session-persistence-jsonl 的 encodeSegment 对齐）。
+ * dsh 把 sessionId 中的非 [A-Za-z0-9._-] 字符编码为 ~XXXX（charCode 的 4 位十六进制大写）。
+ * 例如 `im:qq-s5ey:c2c:...` → `im~003Aqq-s5ey~003Ac2c~003A...`。
+ * session-cleaner 扫描文件系统得到编码后的目录名，需要解码回原始 ID 才能与 workspace.json 的 sessionIds 匹配。
+ */
+function encodeSegment(raw: string): string {
+  if (raw.length === 0) return raw
+  if (raw === '.') return '~002E'
+  if (raw === '..') return '~002E~002E'
+  let out = ''
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i)
+    const ch = String.fromCharCode(code)
+    if (ch !== '~' && /^[A-Za-z0-9._-]$/.test(ch)) out += ch
+    else out += '~' + code.toString(16).toUpperCase().padStart(4, '0')
+  }
+  return out
+}
+
+function decodeSegment(encoded: string): string {
+  let out = ''
+  for (let i = 0; i < encoded.length; ) {
+    if (encoded[i] === '~' && i + 5 <= encoded.length) {
+      const hex = encoded.slice(i + 1, i + 5)
+      if (/^[0-9A-Fa-f]{4}$/.test(hex)) {
+        out += String.fromCharCode(parseInt(hex, 16))
+        i += 5
+        continue
+      }
+    }
+    out += encoded[i]
+    i++
+  }
+  return out
+}
+
 /** dsh 用户数据目录（与桌面壳 buildDshEnv 的 DSH_HOME 保持一致） */
 export function dshHome(): string {
   return process.env.DSH_HOME ?? path.join(homedir(), '.dsh')
@@ -154,13 +191,13 @@ export function listSessions(): SessionSummary[] {
         continue
       }
       out.push(stripUndefined({
-        id: entry.name,
+        id: decodeSegment(entry.name),
         workspaceDir: workspaceDir.name,
         dir,
         sizeBytes,
         mtimeMs,
-        archived: archived.has(entry.name),
-        active: activeIds.has(entry.name),
+        archived: archived.has(decodeSegment(entry.name)),
+        active: activeIds.has(decodeSegment(entry.name)),
         title: readSessionTitle(logFile),
       }))
     }
@@ -190,11 +227,12 @@ function removeFromProjcache(id: string): void {
   if (!fs.existsSync(file)) return
   const data = readJson<unknown>(file, null)
   if (data === null) return
+  const encodedId = encodeSegment(id)
   const walk = (o: unknown): boolean => {
     if (!o || typeof o !== 'object') return false
     let changed = false
     for (const k of Object.keys(o as Record<string, unknown>)) {
-      if (String(k).includes(id)) {
+      if (String(k).includes(id) || String(k).includes(encodedId)) {
         delete (o as Record<string, unknown>)[k]
         changed = true
         continue
@@ -214,11 +252,12 @@ function removeFromProjcache(id: string): void {
 export function deleteSession(id: string): { ok: true; removedDir: string } {
   // 定位目录：优先扫 sessions 树（文件层权威），删不到则报错
   const root = sessionsRoot()
+  const encodedId = encodeSegment(id)
   let target: string | null = null
   if (fs.existsSync(root)) {
     for (const workspaceDir of fs.readdirSync(root, { withFileTypes: true })) {
       if (!workspaceDir.isDirectory()) continue
-      const dir = path.join(root, workspaceDir.name, id)
+      const dir = path.join(root, workspaceDir.name, encodedId)
       if (fs.existsSync(path.join(dir, 'session.jsonl.zstd'))) {
         target = dir
         break
@@ -363,11 +402,12 @@ function readSessionTitle(logFile: string): string | undefined {
  */
 export function previewSession(id: string, limit = 12): SessionPreview {
   const root = sessionsRoot()
+  const encodedId = encodeSegment(id)
   let logFile: string | null = null
   if (fs.existsSync(root)) {
     for (const workspaceDir of fs.readdirSync(root, { withFileTypes: true })) {
       if (!workspaceDir.isDirectory()) continue
-      const candidate = path.join(root, workspaceDir.name, id, 'session.jsonl.zstd')
+      const candidate = path.join(root, workspaceDir.name, encodedId, 'session.jsonl.zstd')
       if (fs.existsSync(candidate)) {
         logFile = candidate
         break

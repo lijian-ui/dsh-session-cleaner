@@ -90,12 +90,14 @@ type TabKey = 'all' | 'archived' | 'stray'
 
 export interface SessionManagerSectionProps {
   api: SessionApi
+  /** i18n translation function bound via ctx.locale.bind */
+  t: (key: string, params?: Record<string, unknown>) => string
   /** 官方归档（workspace.archiveSession，即时生效）；缺省回退 remote 文件层 */
   archiveSession?: (sessionId: string) => Promise<boolean>
 }
 
 export function SessionManagerSection(props: SessionManagerSectionProps) {
-  const { api } = props
+  const { api, t } = props
   const [sessions, setSessions] = useState<SessionSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -114,7 +116,7 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     if (!mountedRef.current) return
     setLoading(false)
     if (!res.ok) {
-      setError(`加载会话失败：${res.message ?? res.code ?? '未知错误'}`)
+      setError(t('error.loadFailed', { message: res.message ?? res.code ?? '' }))
       return
     }
     setSessions(res.value ?? [])
@@ -148,7 +150,7 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     const res = await fn()
     setBusy(false)
     if (!res.ok) {
-      setError(`操作失败：${res.message ?? '未知错误'}`)
+      setError(t('error.operationFailed', { message: res.message ?? '' }))
       return
     }
     await refresh()
@@ -161,7 +163,7 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     const res = await api.preview(s.id)
     setPreviewLoading(false)
     if (res.ok) setPreviewData(res.value ?? null)
-    else setError(`加载预览失败：${res.message ?? '未知错误'}`)
+    else setError(t('error.previewFailed', { message: res.message ?? '' }))
   }
 
   const handleDelete = (s: SessionSummary) => {
@@ -184,7 +186,7 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
         setError('')
         const ok = await archiveSession(s.id)
         setBusy(false)
-        if (!ok) setError('归档失败（官方 API 不可用，请重试或重启 dsh）')
+        if (!ok) setError(t('error.archiveFailed'))
         await refresh()
       })()
       return
@@ -202,11 +204,15 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     // 头部
     createElement('div', { style: header },
       createElement('h2', { style: title },
-        '会话管理',
-        createElement('span', { style: countBadge }, `${sessions.length} 个会话 · ${fmtBytes(totalBytes)}`),
+        t('header.title'),
+        createElement('span', { style: countBadge },
+          t('header.count', { count: sessions.length, size: fmtBytes(totalBytes) }),
+        ),
       ),
       createElement('div', { style: toolbar },
-        createElement('button', { style: btnGhost, onClick: () => void refresh(), disabled: loading }, loading ? '加载中…' : '刷新'),
+        createElement('button', { style: btnGhost, onClick: () => void refresh(), disabled: loading },
+          loading ? t('btn.loading') : t('btn.refresh'),
+        ),
       ),
     ),
 
@@ -218,7 +224,9 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
           style: tab === k ? tabStyleActive : tabStyle,
           onClick: () => setTab(k),
         },
-          k === 'all' ? `全部 (${counts.all})` : k === 'archived' ? `已归档 (${counts.archived})` : `游离 (${counts.stray})`,
+          k === 'all' ? t('tab.all', { count: counts.all })
+            : k === 'archived' ? t('tab.archived', { count: counts.archived })
+            : t('tab.stray', { count: counts.stray }),
         ),
       ),
     ),
@@ -226,7 +234,7 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     error ? createElement('div', { style: errorStyle }, error) : null,
 
     createElement('div', { style: hint },
-      '会话以文件形式保存在 ~/.dsh/sessions。归档会从官方列表隐藏（与官方归档打通），删除为永久删除，不可恢复。',
+      t('hint.text'),
     ),
 
     // 列表
@@ -241,16 +249,16 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
           ),
           // 状态标
           s.archived
-            ? createElement('span', { style: badgeArchived }, '已归档')
+            ? createElement('span', { style: badgeArchived }, t('badge.archived'))
             : !s.active
-              ? createElement('span', { style: badgeStray }, '游离')
+              ? createElement('span', { style: badgeStray }, t('badge.stray'))
               : null,
           // 操作
           createElement('div', { style: rowActions, onClick: (e: { stopPropagation(): void }) => e.stopPropagation() },
             s.archived
-              ? createElement('button', { style: btnGhost, onClick: () => handleUnarchive(s), disabled: busy }, '恢复')
-              : createElement('button', { style: btnGhost, onClick: () => handleArchive(s), disabled: busy }, '归档'),
-            createElement('button', { style: btnDanger, onClick: () => handleDelete(s), disabled: busy }, '删除'),
+              ? createElement('button', { style: btnGhost, onClick: () => handleUnarchive(s), disabled: busy }, t('btn.unarchive'))
+              : createElement('button', { style: btnGhost, onClick: () => handleArchive(s), disabled: busy }, t('btn.archive')),
+            createElement('button', { style: btnDanger, onClick: () => handleDelete(s), disabled: busy }, t('btn.delete')),
           ),
         ),
       ),
@@ -259,7 +267,11 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     // 空态
     !loading && filtered.length === 0
       ? createElement('div', { style: empty },
-          createElement('p', { style: emptyText }, tab === 'archived' ? '没有已归档的会话' : tab === 'stray' ? '没有游离会话' : '没有会话'),
+          createElement('p', { style: emptyText },
+            tab === 'archived' ? t('empty.noArchived')
+              : tab === 'stray' ? t('empty.noStray')
+              : t('empty.noSessions'),
+          ),
         )
       : null,
 
@@ -267,16 +279,18 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
     confirmTarget
       ? createElement('div', { style: modalOverlay, onClick: () => setConfirmTarget(null) },
           createElement('div', { style: modalCard, onClick: (e: { stopPropagation(): void }) => e.stopPropagation() },
-            createElement('h3', { style: modalTitle }, '删除会话？'),
+            createElement('h3', { style: modalTitle }, t('modal.delete.title')),
             createElement('div', { style: modalBody },
-              `确定要删除会话「${fmtSessionName(confirmTarget)}」吗？`,
+              t('modal.delete.body', { name: fmtSessionName(confirmTarget) }),
             ),
             createElement('div', { style: modalBodyStrong },
-              '此操作将永久删除该会话及其日志文件，无法恢复（不会进入回收站）。',
+              t('modal.delete.warning'),
             ),
             createElement('div', { style: modalActions },
-              createElement('button', { style: btnGhost, onClick: () => setConfirmTarget(null), disabled: busy }, '取消'),
-              createElement('button', { style: btnDangerSolid, onClick: () => void confirmDelete(), disabled: busy }, busy ? '删除中…' : '永久删除'),
+              createElement('button', { style: btnGhost, onClick: () => setConfirmTarget(null), disabled: busy }, t('btn.cancel')),
+              createElement('button', { style: btnDangerSolid, onClick: () => void confirmDelete(), disabled: busy },
+                busy ? t('btn.deleting') : t('btn.permanentDelete'),
+              ),
             ),
           ),
         )
@@ -288,11 +302,15 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
           createElement('div', { style: previewModalCard, onClick: (e: { stopPropagation(): void }) => e.stopPropagation() },
             createElement('h3', { style: modalTitle }, fmtSessionName(previewTarget)),
             createElement('div', { style: previewMeta },
-              `ID: ${previewTarget.id} · 创建: ${fmtDateTime(previewData?.createdAt)} · ${fmtBytes(previewTarget.sizeBytes)}`,
+              t('preview.meta', {
+                id: previewTarget.id,
+                createdAt: fmtDateTime(previewData?.createdAt),
+                size: fmtBytes(previewTarget.sizeBytes),
+              }),
             ),
             createElement('div', { style: previewBody },
               previewLoading
-                ? createElement('p', { style: emptyText }, '加载中…')
+                ? createElement('p', { style: emptyText }, t('preview.loading'))
                 : previewData && previewData.messages.length > 0
                   ? previewData.messages.map((m, i) =>
                       createElement('div', {
@@ -302,7 +320,7 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
                         m.text,
                       ),
                     )
-                  : createElement('p', { style: emptyText }, '（该会话暂无文本消息）'),
+                  : createElement('p', { style: emptyText }, t('preview.empty')),
             ),
             createElement('div', { style: modalActions },
               createElement('button', {
@@ -311,8 +329,8 @@ export function SessionManagerSection(props: SessionManagerSectionProps) {
                   setPreviewTarget(null)
                   handleDelete(previewTarget)
                 },
-              }, '删除此会话'),
-              createElement('button', { style: btnGhost, onClick: () => setPreviewTarget(null) }, '关闭'),
+              }, t('btn.deleteSession')),
+              createElement('button', { style: btnGhost, onClick: () => setPreviewTarget(null) }, t('btn.close')),
             ),
           ),
         )
