@@ -1,6 +1,6 @@
 {
   "name": "@lijian-ui/dsh-session-cleaner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Session management plugin for DeepSeek Harness (dsh): list / delete / archive & restore sessions, with a built-in \"Archived\" group and a delete confirm dialog (real delete, not trash). 为 DeepSeek Harness 提供会话管理：列表 / 真删除（二次确认）/ 归档分组与恢复。",
   "license": "MIT",
   "type": "module",
