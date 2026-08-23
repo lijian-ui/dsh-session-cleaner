@@ -12,47 +12,47 @@ import { SessionApi, SessionPreview, SessionSummary } from './config-api'
 // ────────────────────────── 样式（dsw token + fallback） ──────────────────────────
 
 const page: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 12, padding: '4px 0 24px', width: '100%', minHeight: 400 }
-const header: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 0', flexShrink: 0, borderBottom: '1px solid var(--dsw-alias-border-l2, #eee)' }
-const title: React.CSSProperties = { fontSize: 17, fontWeight: 500, color: 'var(--dsw-alias-label-primary, inherit)', margin: 0, whiteSpace: 'nowrap' }
-const countBadge: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 22, height: 22, padding: '0 7px', borderRadius: 999, background: 'var(--dsw-alias-bg-layer-3, #eee)', color: 'var(--dsw-alias-label-secondary, #555)', fontSize: 11, fontWeight: 500, marginLeft: 8 }
+const header: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 0', flexShrink: 0, borderBottom: '1px solid var(--dsw-alias-border-l2)' }
+const title: React.CSSProperties = { fontSize: 17, fontWeight: 500, color: 'var(--dsw-alias-label-primary)', margin: 0, whiteSpace: 'nowrap' }
+const countBadge: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 22, height: 22, padding: '0 7px', borderRadius: 999, background: 'var(--dsw-alias-bg-layer-3)', color: 'var(--dsw-alias-label-secondary)', fontSize: 11, fontWeight: 500, marginLeft: 8 }
 const toolbar: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8 }
-const btnGhost: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', background: 'transparent', color: 'var(--dsw-alias-label-primary, inherit)', border: '1px solid var(--dsw-alias-border-l2, #ddd)', borderRadius: 6, fontSize: 12, cursor: 'pointer' }
-const btnDanger: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, padding: '0 10px', background: 'transparent', color: 'var(--dsw-alias-state-error-primary, #e24b4a)', border: '1px solid var(--dsw-alias-state-error-primary, #e24b4a)', borderRadius: 6, fontSize: 12, cursor: 'pointer' }
-const btnDangerSolid: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 14px', background: 'var(--dsw-alias-state-error-primary, #e24b4a)', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 500, cursor: 'pointer' }
-const btnPrimary: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 14px', background: 'var(--dsw-alias-state-business-primary, #185FA5)', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 500, cursor: 'pointer' }
+const btnGhost: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', background: 'transparent', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 6, fontSize: 12, cursor: 'pointer' }
+const btnDanger: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, padding: '0 10px', background: 'transparent', color: 'var(--dsw-alias-state-error-primary)', border: '1px solid var(--dsw-alias-state-error-primary)', borderRadius: 6, fontSize: 12, cursor: 'pointer' }
+const btnDangerSolid: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 14px', background: 'var(--dsw-alias-state-error-primary)', color: 'var(--dsw-alias-label-primary-foreground)', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 500, cursor: 'pointer' }
+const btnPrimary: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 14px', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-primary-foreground)', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 500, cursor: 'pointer' }
 
-const tabs: React.CSSProperties = { display: 'flex', gap: 4, borderBottom: '1px solid var(--dsw-alias-border-l2, #eee)', paddingBottom: 0 }
-const tabStyle: React.CSSProperties = { padding: '8px 14px', fontSize: 13, color: 'var(--dsw-alias-label-secondary, #666)', background: 'transparent', border: 'none', borderBottom: '2px solid transparent', cursor: 'pointer' }
-const tabStyleActive: React.CSSProperties = { ...tabStyle, color: 'var(--dsw-alias-state-business-primary, #185FA5)', borderBottomColor: 'var(--dsw-alias-state-business-primary, #185FA5)', fontWeight: 500 }
+const tabs: React.CSSProperties = { display: 'flex', gap: 4, borderBottom: '1px solid var(--dsw-alias-border-l2)', paddingBottom: 0 }
+const tabStyle: React.CSSProperties = { padding: '8px 14px', fontSize: 13, color: 'var(--dsw-alias-label-secondary)', background: 'transparent', border: 'none', borderBottom: '2px solid transparent', cursor: 'pointer' }
+const tabStyleActive: React.CSSProperties = { ...tabStyle, color: 'var(--dsw-alias-state-business-primary)', borderBottomColor: 'var(--dsw-alias-state-business-primary)', fontWeight: 500 }
 
 const list: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 }
-const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 8, background: 'var(--dsw-alias-bg-layer-2, #fafafa)', border: '1px solid var(--dsw-alias-border-l3, #f0f0f0)', cursor: 'pointer' }
+const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 8, background: 'var(--dsw-alias-bg-layer-2)', border: '1px solid var(--dsw-alias-border-l3)', cursor: 'pointer' }
 const rowMain: React.CSSProperties = { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }
-const rowTitle: React.CSSProperties = { fontSize: 13, fontWeight: 500, color: 'var(--dsw-alias-label-primary, inherit)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-const rowMeta: React.CSSProperties = { fontSize: 11, color: 'var(--dsw-alias-label-secondary, #888)' }
+const rowTitle: React.CSSProperties = { fontSize: 13, fontWeight: 500, color: 'var(--dsw-alias-label-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+const rowMeta: React.CSSProperties = { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' }
 const rowActions: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }
-const badge: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', padding: '1px 8px', borderRadius: 999, fontSize: 10, background: 'var(--dsw-alias-bg-layer-3, #eee)', color: 'var(--dsw-alias-label-secondary, #777)' }
-const badgeArchived: React.CSSProperties = { ...badge, color: 'var(--dsw-alias-state-warning-primary, #b8860b)', background: 'rgba(184,134,11,0.12)' }
-const badgeStray: React.CSSProperties = { ...badge, color: 'var(--dsw-alias-state-error-primary, #e24b4a)', background: 'rgba(226,75,74,0.10)' }
+const badge: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', padding: '1px 8px', borderRadius: 999, fontSize: 10, background: 'var(--dsw-alias-bg-layer-3)', color: 'var(--dsw-alias-label-secondary)' }
+const badgeArchived: React.CSSProperties = { ...badge, color: 'var(--dsw-alias-state-warning-primary)', background: 'color-mix(in srgb, var(--dsw-alias-state-warning-primary) 12%, transparent)' }
+const badgeStray: React.CSSProperties = { ...badge, color: 'var(--dsw-alias-state-error-primary)', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent)' }
 
-const empty: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '40px 24px', border: '1px dashed var(--dsw-alias-border-l3, #ccc)', borderRadius: 10, background: 'var(--dsw-alias-bg-layer-1, transparent)', textAlign: 'center' }
-const emptyText: React.CSSProperties = { margin: 0, fontSize: 13, color: 'var(--dsw-alias-label-secondary, #555)' }
-const errorStyle: React.CSSProperties = { fontSize: 12, lineHeight: 1.5, color: 'var(--dsw-alias-state-error-primary, #e24b4a)', padding: '10px 14px', background: 'rgba(226,75,74,0.08)', border: '1px solid rgba(226,75,74,0.35)', borderRadius: 8, whiteSpace: 'pre-wrap' }
-const hint: React.CSSProperties = { fontSize: 12, color: 'var(--dsw-alias-label-secondary, #888)', lineHeight: 1.6 }
+const empty: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '40px 24px', border: '1px dashed var(--dsw-alias-border-l3)', borderRadius: 10, background: 'var(--dsw-alias-bg-layer-1)', textAlign: 'center' }
+const emptyText: React.CSSProperties = { margin: 0, fontSize: 13, color: 'var(--dsw-alias-label-secondary)' }
+const errorStyle: React.CSSProperties = { fontSize: 12, lineHeight: 1.5, color: 'var(--dsw-alias-state-error-primary)', padding: '10px 14px', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, transparent)', borderRadius: 8, whiteSpace: 'pre-wrap' }
+const hint: React.CSSProperties = { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.6 }
 
 // 模态（二次确认）
-const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }
-const modalCard: React.CSSProperties = { width: 420, maxWidth: '86vw', background: 'var(--dsw-alias-bg-layer-3, #fff)', color: 'var(--dsw-alias-label-primary, #222)', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.25)', padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 12 }
+const modalOverlay: React.CSSProperties = { position: 'fixed', inset: 0, background: 'var(--dsw-alias-bg-mask-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }
+const modalCard: React.CSSProperties = { width: 420, maxWidth: '86vw', background: 'var(--dsw-alias-bg-layer-3)', color: 'var(--dsw-alias-label-primary)', borderRadius: 12, boxShadow: 'var(--dsw-shadow-lv2)', padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 12 }
 const modalTitle: React.CSSProperties = { margin: 0, fontSize: 15, fontWeight: 600 }
-const modalBody: React.CSSProperties = { fontSize: 13, lineHeight: 1.6, color: 'var(--dsw-alias-label-secondary, #555)' }
-const modalBodyStrong: React.CSSProperties = { fontSize: 13, lineHeight: 1.6, color: 'var(--dsw-alias-state-error-primary, #e24b4a)', fontWeight: 500 }
+const modalBody: React.CSSProperties = { fontSize: 13, lineHeight: 1.6, color: 'var(--dsw-alias-label-secondary)' }
+const modalBodyStrong: React.CSSProperties = { fontSize: 13, lineHeight: 1.6, color: 'var(--dsw-alias-state-error-primary)', fontWeight: 500 }
 const modalActions: React.CSSProperties = { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }
 const previewModalCard: React.CSSProperties = { ...modalCard, width: 560, maxHeight: '70vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }
 const previewBody: React.CSSProperties = { flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 2px' }
 const msgBubble: React.CSSProperties = { maxWidth: '92%', padding: '8px 12px', borderRadius: 8, fontSize: 12.5, lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }
-const msgUser: React.CSSProperties = { ...msgBubble, alignSelf: 'flex-end', background: 'var(--dsw-alias-state-business-primary, #185FA5)', color: '#fff' }
-const msgAssistant: React.CSSProperties = { ...msgBubble, alignSelf: 'flex-start', background: 'var(--dsw-alias-bg-layer-3, #f0f0f0)', color: 'var(--dsw-alias-label-primary, #222)' }
-const previewMeta: React.CSSProperties = { fontSize: 11, color: 'var(--dsw-alias-label-secondary, #888)' }
+const msgUser: React.CSSProperties = { ...msgBubble, alignSelf: 'flex-end', background: 'var(--dsw-alias-state-business-primary)', color: 'var(--dsw-alias-label-primary-foreground)' }
+const msgAssistant: React.CSSProperties = { ...msgBubble, alignSelf: 'flex-start', background: 'var(--dsw-alias-bg-layer-3)', color: 'var(--dsw-alias-label-primary)' }
+const previewMeta: React.CSSProperties = { fontSize: 11, color: 'var(--dsw-alias-label-secondary)' }
 
 // ────────────────────────── 工具 ──────────────────────────
 
