@@ -7,6 +7,7 @@
  */
 
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
 import { SessionApi, SessionPreview, SessionSummary } from './config-api'
 
 // ────────────────────────── 样式（dsw token + fallback） ──────────────────────────
@@ -91,7 +92,7 @@ type TabKey = 'all' | 'archived' | 'stray'
 export interface SessionManagerSectionProps {
   api: SessionApi
   /** i18n translation function bound via ctx.locale.bind */
-  t: (key: string, params?: Record<string, unknown>) => string
+  t: TranslateNS<'session-cleaner'>
   /** 官方归档（workspace.archiveSession，即时生效）；缺省回退 remote 文件层 */
   archiveSession?: (sessionId: string) => Promise<boolean>
 }

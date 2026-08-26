@@ -8,6 +8,8 @@
 import { Context } from '@deepseek-ai/cordis'
 import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { TypertSchema } from '@deepseek-ai/dsh-typert-protocol'
+import type { TypertRegistry } from '@deepseek-ai/dsh-typert-registry'
+import type { TypertContribution } from '@deepseek-ai/dsh-typert-registry/types'
 import { deleteSession, archiveSession, unarchiveSession, listSessions, previewSession } from './session-store'
 
 const SERVICE = 'sessionCleanerRemote'
@@ -79,7 +81,7 @@ const CONTRIBUTION = {
     },
   ],
   model: { services: [], events: [], objects: [] },
-}
+} as unknown as TypertContribution
 
 /**
  * Remote 服务实现。构造时注册 `sessionCleanerRemote` cordis 服务，
@@ -120,7 +122,9 @@ class SessionCleanerApi extends TypertRemoteService {
 export function registerSessionCleanerRemote(ctx: Context): void {
   new SessionCleanerApi(ctx)
   ctx.effect(
-    () => ctx.get('typert').register(CONTRIBUTION),
+    // The cordis Context merge declares only the narrow TypertRegistryContract;
+    // the live service is the full TypertRegistry class (register() included).
+    () => (ctx.get('typert') as TypertRegistry).register(CONTRIBUTION),
     'session-cleaner: typert contribution',
   )
 }

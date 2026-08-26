@@ -14,6 +14,8 @@
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 // Type-only pulls the SlotMap merge that declares `settings.section`.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+// Type-only pulls the Context.locale merge (the locale domain owns that service's type home).
+import type {} from '@deepseek-ai/dsh-client-locale/client'
 import { SessionManagerSection } from './SessionManagerSection.ts'
 import { createSessionApi } from './config-api.ts'
 import { zh as clientZh, en as clientEn } from './client-i18n.ts'
@@ -24,6 +26,14 @@ const SECTION_ID = 'session-cleaner'
 const SECTION_ORDER = 30
 /** i18n namespace — matches the plugin package name for disambiguation. */
 const I18N_NS = 'session-cleaner'
+
+// Register this plugin's dictionary keys in the locale namespace map so
+// ctx.locale.register/bind accept the namespace key.
+declare module '@deepseek-ai/dsh-client-ui-slots' {
+  interface LocaleNamespaceMap {
+    'session-cleaner': keyof typeof clientZh
+  }
+}
 
 /** Services this browser plugin requires (cordis fiber inject). */
 export const inject = ['slots', 'locale', 'connection', 'remote']
@@ -48,8 +58,9 @@ export function apply(ctx: ClientContext): void {
   ctx.inject(['workspaces'], (sctx) => {
     officialArchive = async (sessionId: string): Promise<boolean> => {
       try {
-        const res = await sctx.workspaces.archiveSession(sessionId)
-        return res.ok === true
+        // 官方签名收 branded SessionId；此处仅转发既有会话 id 字符串。
+        await (sctx.workspaces.archiveSession as unknown as (id: string) => Promise<void>)(sessionId)
+        return true
       } catch {
         return false
       }

@@ -6,7 +6,7 @@
  */
 
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-api-gateway'
+import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 
 /** 会话摘要（与 host session-store 对齐） */
 export interface SessionSummary {
